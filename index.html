@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Mis Finanzas</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mut:#64748b;--line:#e2e8f0;--pri:#4f46e5;--ok:#059669;--bad:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#111827;--tx:#e5e7eb;--mut:#94a3b8;--line:#1f2937;--pri:#818cf8;--ok:#34d399;--bad:#f87171}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}
+header h1{font-size:22px;margin:0}
+#sync{font-size:12px;vertical-align:middle}
+.icon-btn{background:none;border:0;color:var(--tx);font-size:22px;padding:6px 10px;border-radius:10px}
+.month{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 16px 12px}
+.month span{font-weight:600;min-width:170px;text-align:center}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:0 16px 12px;box-shadow:0 1px 3px rgb(0 0 0/.06)}
+.saldo small{color:var(--mut)}
+.big{font-size:32px;font-weight:700;margin:2px 0 12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:var(--bg);border-radius:12px;padding:10px}
+.mini small{color:var(--mut);display:block;font-size:12px}
+.mini b{font-size:16px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+h2{font-size:14px;margin:0 0 12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.bar{margin-bottom:12px}
+.bl{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
+.bl span:last-child{color:var(--mut);white-space:nowrap}
+.track{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.fill{height:100%;border-radius:4px}
+.day{font-size:13px;color:var(--mut);margin:14px 0 2px}
+.day:first-child{margin-top:0}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:19px;flex:none}
+.it{flex:1;min-width:0}
+.it b{display:block;font-size:15px;font-weight:500}
+.it small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:600;white-space:nowrap}
+.empty{color:var(--mut);text-align:center;margin:6px 0;font-size:14px}
+.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:34px;line-height:1;box-shadow:0 8px 20px rgb(79 70 229/.45)}
+dialog{border:0;padding:0;margin:auto 0 0;width:100%;max-width:none;max-height:92vh;border-radius:20px 20px 0 0;background:var(--card);color:var(--tx)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.sheet{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 14px;font-size:18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg button{border:0;background:none;color:var(--mut);padding:10px;border-radius:9px;font-weight:600}
+.seg button.on[data-t=g]{background:var(--bad);color:#fff}
+.seg button.on[data-t=i]{background:var(--ok);color:#fff}
+label{display:block;font-size:13px;color:var(--mut);margin:0 0 6px}
+input{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--tx);margin-bottom:14px;-webkit-appearance:none;appearance:none}
+#monto{font-size:28px;font-weight:700;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--tx);padding:8px 12px;border-radius:20px;font-size:14px}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.actions{display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:12px;padding:14px;font-weight:600;font-size:16px}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.sec{background:var(--bg);color:var(--tx)}
+.btn.del{background:none;color:var(--bad);flex:none;padding:14px 10px}
+.menu button{display:block;width:100%;text-align:left;background:var(--bg);border:0;color:var(--tx);padding:14px;border-radius:12px;margin-bottom:8px;font-size:16px}
+.hint{margin:0 16px 12px;background:var(--pri);color:#fff;border-radius:14px;padding:12px 40px 12px 14px;font-size:14px;position:relative}
+.hint button{position:absolute;right:6px;top:6px;background:none;border:0;color:#fff;font-size:18px}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mis Finanzas <span id="sync" title="Sincronización">⚪</span></h1>
+  <button class="icon-btn" id="btnMenu" aria-label="Opciones">⋯</button>
+</header>
+
+<div class="hint" id="hint" hidden>
+  📲 Instálala: toca <b>Compartir</b> y luego <b>Agregar a pantalla de inicio</b>.
+  <button id="hintX" aria-label="Cerrar">✕</button>
+</div>
+
+<div class="month">
+  <button class="icon-btn" id="prev" aria-label="Mes anterior">‹</button>
+  <span id="mes"></span>
+  <button class="icon-btn" id="next" aria-label="Mes siguiente">›</button>
+</div>
+
+<section class="card saldo">
+  <small>Saldo del mes</small>
+  <div class="big" id="saldo">$ 0</div>
+  <div class="row2">
+    <div class="mini"><small>Ingresos</small><b class="pos" id="ing">$ 0</b></div>
+    <div class="mini"><small>Gastos</small><b class="neg" id="gas">$ 0</b></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Gastos por categoría</h2>
+  <div id="chart"></div>
+</section>
+
+<section class="card">
+  <h2>Movimientos</h2>
+  <div id="lista"></div>
+</section>
+
+<button class="fab" id="add" aria-label="Agregar movimiento">+</button>
+
+<dialog id="sheet">
+  <form class="sheet" id="form" autocomplete="off">
+    <h3 id="formTitle">Nuevo movimiento</h3>
+    <div class="seg">
+      <button type="button" data-t="g">Gasto</button>
+      <button type="button" data-t="i">Ingreso</button>
+    </div>
+    <label for="monto">Monto (COP)</label>
+    <input id="monto" inputmode="numeric" placeholder="$ 0">
+    <label>Categoría</label>
+    <div class="chips" id="chips"></div>
+    <label for="fecha">Fecha</label>
+    <input id="fecha" type="date">
+    <label for="nota">Nota (opcional)</label>
+    <input id="nota" maxlength="80" placeholder="Ej: mercado D1">
+    <div class="actions">
+      <button type="button" class="btn del" id="btnDel" hidden>Eliminar</button>
+      <button type="button" class="btn sec" id="btnCancel">Cancelar</button>
+      <button type="submit" class="btn pri">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="menu">
+  <div class="sheet menu">
+    <h3>Opciones</h3>
+    <button id="expCsv">📊 Exportar a Excel (CSV)</button>
+    <button id="expJson">💾 Hacer copia de seguridad</button>
+    <button id="impJson">📥 Restaurar copia de seguridad</button>
+    <button id="cambiarCodigo">🔑 Cambiar código de acceso</button>
+    <button id="closeMenu" style="text-align:center">Cerrar</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</dialog>
+
+<dialog id="confirm">
+  <div class="sheet">
+    <h3 id="confirmMsg"></h3>
+    <div class="actions">
+      <button type="button" class="btn sec" id="cNo">Cancelar</button>
+      <button type="button" class="btn pri" id="cSi" style="background:var(--bad)">Eliminar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="codigo">
+  <form class="sheet" id="formCodigo" autocomplete="off">
+    <h3>Código de acceso</h3>
+    <p id="codigoMsg" style="color:var(--mut);font-size:14px;margin:0 0 12px">Escribe tu código secreto (el mismo de las reglas de Firebase, sin "f_"). Solo se pide una vez en cada dispositivo.</p>
+    <input id="codigoInput" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tu código">
+    <div class="actions"><button type="submit" class="btn pri">Entrar</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
